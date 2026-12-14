@@ -1,21 +1,13 @@
 // Clash Mi 核心覆写 (JS) · 配合原始 Clash 订阅使用，关闭内置 DNS 覆写。
 // ACL4SSR_Online_Full_NWPU.ini + GeneralClashConfig_NWPU.yml
 function main(config) {
-  const original = config.dns || {};
-  const dns = {
+  // 使用 Verge Rev 的独立 DNS 覆写，保留订阅 hosts 和节点。
+  config.ipv6 = false;
+  config.dns = {
     "enable": true,
-    "ipv6": false,
-    "enhanced-mode": "fake-ip",
-    "fake-ip-range": "198.18.0.1/16",
-    "fake-ip-filter": [
-      "*.lan",
-      "*.local"
-    ],
+    "use-hosts": true,
     "default-nameserver": [
       "https://223.5.5.5/dns-query"
-    ],
-    "proxy-server-nameserver": [
-      "https://doh.360.cn/dns-query#DIRECT"
     ],
     "nameserver": [
       "https://dns.google/dns-query#🚀 节点选择"
@@ -28,16 +20,33 @@ function main(config) {
     "direct-nameserver": [
       "https://doh.360.cn/dns-query#DIRECT"
     ],
-    "direct-nameserver-follow-policy": true
+    "direct-nameserver-follow-policy": true,
+    "enhanced-mode": "fake-ip",
+    "fake-ip-filter": [
+      "*.lan",
+      "*.local"
+    ],
+    "fake-ip-filter-mode": "blacklist",
+    "fake-ip-range": "198.18.0.1/16",
+    "fake-ip-range6": "fdfe:dcba:9876::1/64",
+    "fallback-filter": {
+      "domain": [
+        "+.google.com",
+        "+.facebook.com",
+        "+.youtube.com"
+      ],
+      "geoip": true,
+      "geoip-code": "CN",
+      "ipcidr": [
+        "240.0.0.0/4",
+        "0.0.0.0/32"
+      ]
+    },
+    "proxy-server-nameserver": [
+      "https://doh.360.cn/dns-query#DIRECT"
+    ],
+    "ipv6": false
   };
-  // 保留原始节点域名和顶层 hosts，机场专用策略优先。
-  if ((original["default-nameserver"] || []).length)
-    dns["default-nameserver"] = original["default-nameserver"];
-  const policy = original["nameserver-policy"] || {};
-  dns["nameserver-policy"] = Object.assign({}, dns["nameserver-policy"], policy);
-  dns["proxy-server-nameserver-policy"] = Object.assign({}, policy,
-    original["proxy-server-nameserver-policy"] || {});
-  config.dns = Object.assign({}, original, dns);
   config.mode = "rule";
   config["proxy-groups"] = [
     {
