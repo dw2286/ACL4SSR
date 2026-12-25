@@ -7,7 +7,8 @@ function main(config) {
     "enable": true,
     "use-hosts": true,
     "default-nameserver": [
-      "https://223.5.5.5/dns-query"
+      "223.5.5.5",
+      "119.29.29.29"
     ],
     "nameserver": [
       "https://dns.google/dns-query#🚀 节点选择"
